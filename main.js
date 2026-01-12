@@ -13,27 +13,27 @@ const defaultProducts = [
 
 // --- Initialization ---
 function initStore() {
-    // 1. Check if store initialized
-    if (!localStorage.getItem('storeProducts')) {
+    let products = JSON.parse(localStorage.getItem('storeProducts'));
+
+    if (!products || products.length === 0) {
         console.log("Initializing Default Store...");
         localStorage.setItem('storeProducts', JSON.stringify(defaultProducts));
     } else {
-        // Migration: Ensure new services exist in old datasets
-        ensureServicesMigration();
+        // Ensure all default products exist in the current store (especially for new categories like services)
+        let updated = false;
+        defaultProducts.forEach(defP => {
+            if (!products.some(p => p.id === defP.id)) {
+                products.push(defP);
+                updated = true;
+            }
+        });
+
+        if (updated) {
+            localStorage.setItem('storeProducts', JSON.stringify(products));
+        }
     }
 
-    // 2. Render Products
     renderAllProducts();
-}
-
-function ensureServicesMigration() {
-    let products = JSON.parse(localStorage.getItem('storeProducts')) || [];
-    const hasServices = products.some(p => p.category === 'services');
-    if (!hasServices) {
-        const services = defaultProducts.filter(p => p.category === 'services');
-        products = [...products, ...services];
-        localStorage.setItem('storeProducts', JSON.stringify(products));
-    }
 }
 
 // --- Rendering ---

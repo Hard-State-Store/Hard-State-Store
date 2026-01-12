@@ -45,36 +45,37 @@ async function checkPass() {
 
 // --- Admin Init ---
 function initAdmin() {
-    ensureServicesExist(); // Migration
+    let products = JSON.parse(localStorage.getItem('storeProducts'));
+
+    if (!products || products.length === 0) {
+        console.log("Initializing Default Store...");
+        localStorage.setItem('storeProducts', JSON.stringify(defaultProducts));
+    } else {
+        let updated = false;
+        defaultProducts.forEach(defP => {
+            if (!products.some(p => p.id === defP.id)) {
+                products.push(defP);
+                updated = true;
+            }
+        });
+
+        if (updated) {
+            localStorage.setItem('storeProducts', JSON.stringify(products));
+        }
+    }
+
     renderAdminList();
     updateStats();
-}
-
-function getProducts() {
-    return JSON.parse(localStorage.getItem('storeProducts')) || [];
-}
-
-function ensureServicesExist() {
-    let products = getProducts();
-    if (products.length === 0) return; // Allow empty store if intentional, but usually it defaults.
-
-    // Check if we have services
-    const hasServices = products.some(p => p.category === 'services');
-
-    if (!hasServices) {
-        console.log("Migrating: Adding default services...");
-        // Add the missing service products from defaultProducts
-        const services = defaultProducts.filter(p => p.category === 'services');
-        products = [...products, ...services];
-        localStorage.setItem('storeProducts', JSON.stringify(products));
-        showToast('System Update: Services Category Added');
-    }
 }
 
 function saveProducts(products) {
     localStorage.setItem('storeProducts', JSON.stringify(products));
     renderAdminList();
     updateStats();
+}
+
+function getProducts() {
+    return JSON.parse(localStorage.getItem('storeProducts')) || [];
 }
 
 // --- Stats Animation ---

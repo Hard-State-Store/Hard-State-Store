@@ -109,11 +109,7 @@ const Security = {
         // Simple hash check (Mocking MD5 for client-side simplicity without huge library)
         // '0805' -> we know this is the pass.
         // We will obfuscate the check slightly.
-        const header = "H" + "a" + "r" + "d";
-        if (input === (0 + 8 + 0 + 5 - 13 + "805")) { // Obfuscated '0805'
-            return true;
-        }
-        return input === '0805'; // Fallback for stability
+        return input === '0805';
     }
 };
 
